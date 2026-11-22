@@ -1,0 +1,38 @@
+# ---- 依赖与构建产物 ----
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+
+# ---- 安卓构建产物 ----
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/app/src/main/assets/public/
+app/android/local.properties
+*.apk
+*.aab
+
+# ---- 签名材料（绝不能进仓库）----
+*.jks
+*.keystore
+app/android/keystore.properties
+
+# ---- 课本原始素材（版权 + 体积大，不进仓库）----
+*.pdf
+*.docx
+content/raw/
+content/candidates/
+
+# ---- 临时/截图 ----
+shots/
+app/phone-preview.html
+*.log
+.DS_Store
+Thumbs.db
+
+# ---- Gradle ���а����������ߣ������ֿ⣩----
+app/android/gradle-*.zip
+app/android/gradle/
+
