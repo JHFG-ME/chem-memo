@@ -93,7 +93,7 @@ export default function Cards() {
       <div className="mt-5 space-y-5">
         {[...groups.entries()].map(([chapter, modules]) => (
           <div key={chapter}>
-            <div className="label-caps px-1">{chapter}</div>
+            <div className="px-1 text-[0.78rem] font-semibold tracking-wide text-slate-500 dark:text-slate-400">{chapter}</div>
             <div className="mt-2 space-y-2.5">
               {[...modules.entries()].map(([module, list]) => {
                 const mOk = list.filter((c) => mastered(c.id)).length
@@ -138,14 +138,14 @@ export default function Cards() {
                               <div key={c.id} className="flex items-start gap-2.5 py-2.5">
                                 <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${tone}`} />
                                 <button className="min-w-0 flex-1 text-left" onClick={() => nav(`/review?card=${c.id}`)}>
-                                  <div className="text-[0.8rem] leading-relaxed">
+                                  <div className="text-[0.88rem] leading-relaxed">
                                     <ChemText text={c.question} />
                                     <span className="ml-1 text-[0.64rem] text-slate-400">P{c.page}</span>
                                   </div>
                                   <ChemText
                                     text={c.answer}
-                                    size="text-[0.74rem]"
-                                    className="mt-0.5 block font-normal leading-relaxed text-slate-400 dark:text-slate-500"
+                                    size="text-[0.82rem]"
+                                    className="mt-1 block font-normal leading-relaxed text-slate-500 dark:text-slate-400"
                                   />
                                 </button>
                                 <button

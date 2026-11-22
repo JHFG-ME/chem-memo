@@ -85,7 +85,7 @@ const TONE = {
 export function ChemText({
   text,
   className = '',
-  size = 'text-[1.6rem]',
+  size = 'text-[1em]',
 }: {
   text: string
   className?: string

@@ -50,6 +50,17 @@ body {
   min-height: 100svh;
 }
 
+/* 手机上不该出现滚动条：WebView 里它会变成一条白边 */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 button {
   touch-action: manipulation;
 }
