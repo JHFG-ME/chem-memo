@@ -1,4 +1,4 @@
-import {
+﻿import {
   db,
   DEFAULT_SETTINGS,
   type JudgeStat,
@@ -189,4 +189,9 @@ export async function resetProgress(): Promise<void> {
     const cards = await db.cards.toArray()
     for (const c of cards) await db.srs.put(emptySrs(c.id, now))
   })
+}
+
+/** 只清正确率（统计表），卡片进度、到期日、星标、常错池都不动。 */
+export async function resetStats(): Promise<void> {
+  await db.stats.clear()
 }

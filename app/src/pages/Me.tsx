@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+﻿import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/schema'
-import { exportBackup, getSettings, importBackup, resetProgress, saveSettings, todayKey } from '../db/repo'
+import { exportBackup, getSettings, importBackup, resetStats, resetProgress, saveSettings, todayKey } from '../db/repo'
 import { scheduleDailyReminder, shareBackup } from '../lib/native'
 import { Bars } from '../ui'
 import type { Settings } from '../db/schema'
@@ -242,6 +242,16 @@ export default function Me() {
         <div className="py-2 text-[0.7rem] text-slate-400">
           上次备份：{settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString() : '从未'}
         </div>
+        <button
+          className="w-full py-2.5 text-left text-sm text-[#B45309]"
+          onClick={() => {
+            if (window.confirm('把正确率、连续天数这些统计清零？卡片进度和到期日都保留。')) {
+              void resetStats().then(() => setMsg('已重置正确率'))
+            }
+          }}
+        >
+          重置正确率
+        </button>
         <button
           className="w-full py-2.5 text-left text-sm text-[#B91C1C]"
           onClick={() => {

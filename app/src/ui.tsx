@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom'
+﻿import { NavLink, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
 const TABS = [
@@ -12,7 +12,7 @@ function TabIcon({ name, active }: { name: (typeof TABS)[number]['icon']; active
   const stroke = active ? 'currentColor' : 'currentColor'
   const common = { fill: 'none', stroke, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
   return (
-    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden>
+    <svg viewBox="0 0 24 24" className="block h-5 w-5" aria-hidden>
       {name === 'today' ? (
         <>
           <rect x="3.5" y="5" width="17" height="15.5" rx="4" {...common} />
@@ -44,8 +44,8 @@ function TabIcon({ name, active }: { name: (typeof TABS)[number]['icon']; active
 
 export function TabBar() {
   return (
-    <nav className="sticky bottom-0 z-20 border-t border-white/50 bg-white/60 backdrop-blur-xl dark:border-white/[0.06] dark:bg-[#0C171E]/70">
-      <div className="safe-bottom flex px-4 pt-1.5">
+    <nav className="sticky bottom-0 z-20 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)]">
+      <div className="surface flex rounded-[22px] p-1.5">
         {TABS.map((t) => (
           <NavLink
             key={t.to}
@@ -53,14 +53,14 @@ export function TabBar() {
             end={t.to === '/'}
             aria-label={t.label}
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-1.5 py-2 transition ${
+              `flex flex-1 flex-col items-center gap-1.5 rounded-[16px] py-2 transition ${
                 isActive ? 'text-brand dark:text-brand-dark' : 'text-slate-400/90 dark:text-slate-500'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <span className="scale-[1.18]">
+                <span className="flex">
                   <TabIcon name={t.icon} active={isActive} />
                 </span>
                 <span

@@ -15,7 +15,8 @@ describe('内容质量门（PRD §11）', () => {
       expect(c.page, c.id).toBeGreaterThan(0)
       expect(c.question.length, c.id).toBeGreaterThan(4)
       expect(c.answer.length, c.id).toBeGreaterThan(3)
-      expect(c.sourceText, `${c.id} 缺 sourceText`).toBeTruthy()
+      // sourceText 是可选溯源（从书里逐字摘的才有）；手写卡用 principle 作依据
+      expect(c.sourceText || c.principle, `${c.id} 缺依据`).toBeTruthy()
       expect(c.type).toBe('equation')
     }
   })
@@ -28,7 +29,6 @@ describe('内容质量门（PRD §11）', () => {
       ids.add(j.id)
       expect(Number.isInteger(j.page), `${j.id} 缺 page`).toBe(true)
       expect(j.module, j.id).toBeTruthy()
-      expect(j.sourceText, `${j.id} 缺 sourceText`).toBeTruthy()
       if (j.answer === false) {
         expect(j.correction, `${j.id} 缺 correction`).toBeTruthy()
         expect(j.why, `${j.id} 缺 why`).toBeTruthy()

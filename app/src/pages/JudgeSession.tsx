@@ -246,7 +246,7 @@ export default function JudgeSession() {
               lastOk ? 'bg-[#0C2A20]/55 ring-1 ring-[#155E43]' : 'bg-[#2D1515]/55 ring-1 ring-[#7F1D1D]'
             }`}
           >
-            <div className="flex items-center gap-2 px-4 py-3">
+            <div className="flex items-center justify-center gap-2 px-4 py-3">
               <span
                 className={`grid h-6 w-6 place-items-center rounded-full text-[0.72rem] font-bold ${
                   lastOk ? 'bg-[#115E43] text-[#6EE7B7]' : 'bg-[#7F1D1D] text-[#FCA5A5]'
@@ -254,7 +254,7 @@ export default function JudgeSession() {
               >
                 {lastOk ? '✓' : '✗'}
               </span>
-              <span className={`serif-cn text-[1.06rem] font-semibold ${lastOk ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}>
+              <span className={`text-[1.06rem] font-semibold ${lastOk ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}>
                 {lastOk ? '答对了' : '答错了'}
               </span>
             </div>
@@ -287,14 +287,14 @@ export default function JudgeSession() {
         {phase === 'ask' ? (
           <div className="grid grid-cols-2 gap-3">
             <button
-              className="serif-cn flex items-center justify-center gap-2 rounded-card bg-[#0C2A20] py-4 text-[1.08rem] font-semibold text-[#6EE7B7] ring-1 ring-[#155E43] transition active:scale-[0.98]"
+              className="flex items-center justify-center gap-2 rounded-card bg-[#0C2A20] py-4 text-[1.08rem] font-semibold text-[#6EE7B7] ring-1 ring-[#155E43] transition active:scale-[0.98]"
               onClick={() => answer(true)}
             >
               <span className="grid h-6 w-6 place-items-center rounded-full bg-[#115E43] text-[0.72rem]">✓</span>
               正确
             </button>
             <button
-              className="serif-cn flex items-center justify-center gap-2 rounded-card bg-[#2D1515] py-4 text-[1.08rem] font-semibold text-[#FCA5A5] ring-1 ring-[#7F1D1D] transition active:scale-[0.98]"
+              className="flex items-center justify-center gap-2 rounded-card bg-[#2D1515] py-4 text-[1.08rem] font-semibold text-[#FCA5A5] ring-1 ring-[#7F1D1D] transition active:scale-[0.98]"
               onClick={() => answer(false)}
             >
               <span className="grid h-6 w-6 place-items-center rounded-full bg-[#7F1D1D] text-[0.72rem]">✗</span>

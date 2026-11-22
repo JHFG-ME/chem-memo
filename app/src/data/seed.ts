@@ -1,7 +1,11 @@
-import type { Card, JudgeCard } from '../db/schema'
+﻿import type { Card, JudgeCard } from '../db/schema'
 import { ch6Cards, ch6Judges } from './ch6'
 import { ch8Judges } from './ch8'
 import { ch5MoreCards } from './ch5more'
+import { ext15Cards, ext15Judges } from './ext-ch15'
+import { ext3Cards, ext3Judges } from './ext-ch3'
+import { ext4Cards, ext4Judges } from './ext-ch4'
+import { ext6Cards, ext6Judges } from './ext-ch6'
 
 const CH1 = '第1章 物质组成、分类和转化'
 const CH5 = '第5章 金属及其化合物'
@@ -319,5 +323,11 @@ const ch15Judge: JudgeCard[] = [
   },
 ]
 
-export const seedCards: Card[] = [...ch15Cards, ...ch5MoreCards, ...ch6Cards]
-export const seedJudge: JudgeCard[] = [...ch15Judge, ...ch6Judges, ...ch8Judges]
+export const seedCards: Card[] = [
+  ...ch15Cards, ...ch5MoreCards, ...ch6Cards,
+  ...ext15Cards, ...ext3Cards, ...ext4Cards, ...ext6Cards,
+]
+export const seedJudge: JudgeCard[] = [
+  ...ch15Judge, ...ch6Judges, ...ch8Judges,
+  ...ext15Judges, ...ext3Judges, ...ext4Judges, ...ext6Judges,
+]

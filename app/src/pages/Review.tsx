@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Rating } from '../db/schema'
@@ -370,7 +370,7 @@ export default function Review() {
               <button
                 disabled={locked}
                 onClick={() => void onRate(1)}
-                className="serif-cn flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#3A1717]/70 py-3 text-[1.02rem] font-semibold text-[#FCA5A5] ring-1 ring-[#7F1D1D] transition active:scale-[0.98] disabled:opacity-50"
+                className="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#3A1717]/70 py-3 text-[1.02rem] font-semibold text-[#FCA5A5] ring-1 ring-[#7F1D1D] transition active:scale-[0.98] disabled:opacity-50"
               >
                 <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
                   <path d="M9 14 4.5 9.5 9 5" />
@@ -381,7 +381,7 @@ export default function Review() {
               <button
                 disabled={locked}
                 onClick={() => void onRate(2)}
-                className="serif-cn flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#3B2A12]/70 py-3 text-[1.02rem] font-semibold text-[#F4B860] ring-1 ring-[#7C4A12] transition active:scale-[0.98] disabled:opacity-50"
+                className="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#3B2A12]/70 py-3 text-[1.02rem] font-semibold text-[#F4B860] ring-1 ring-[#7C4A12] transition active:scale-[0.98] disabled:opacity-50"
               >
                 <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
                   <path d="M3 12h3.2l2-5 3.2 10 2.6-7 1.8 4h3.2" />
@@ -391,7 +391,7 @@ export default function Review() {
               <button
                 disabled={locked}
                 onClick={() => void onRate(3)}
-                className="serif-cn flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#0C2A20]/70 py-3 text-[1.02rem] font-semibold text-[#6EE7B7] ring-1 ring-[#155E43] transition active:scale-[0.98] disabled:opacity-50"
+                className="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#0C2A20]/70 py-3 text-[1.02rem] font-semibold text-[#6EE7B7] ring-1 ring-[#155E43] transition active:scale-[0.98] disabled:opacity-50"
               >
                 <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
                   <path d="m5 12.5 4.5 4.5L19 7" />
