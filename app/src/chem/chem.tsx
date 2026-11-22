@@ -76,10 +76,22 @@ export function toPlain(src: string): string {
     .join('')
 }
 
+/* 字号继承母级，字重交给 .chem-t（600）——之前全去掉加粗反而显细弱 */
 const TONE = {
-  t: 'font-semibold',
-  sub: 'text-[0.72em] align-sub font-semibold',
-  sup: 'text-[0.68em] align-super font-semibold',
+  t: 'chem-t',
+  sub: 'chem-sub',
+  sup: 'chem-sup',
+}
+
+/* 等号在多数中英混排字体里短得像连字符，单独包一层横向拉宽，才像化学方程式 */
+function renderText(v: string, key: string): ReactNode {
+  if (!v.includes('=')) return v
+  return v.split('=').map((seg, i, arr) => (
+    <span key={`${key}-${i}`}>
+      {seg}
+      {i < arr.length - 1 ? <span className="chem-eq">=</span> : null}
+    </span>
+  ))
 }
 
 export function ChemText({
@@ -96,15 +108,15 @@ export function ChemText({
       {tokens(text).map((t, i) => {
         if (t.k === 'arrow') {
           return (
-            <span key={i} className="inline-flex flex-col items-center align-middle mx-[0.12em] leading-none">
-              {t.v ? <span className="text-[0.55em] leading-none mb-[0.06em]">{t.v}</span> : null}
-              <span className="text-[0.9em] leading-none">→</span>
+            <span key={i} className="chem-arrow inline-flex flex-col items-center align-middle">
+              {t.v ? <span className="chem-arrow-cond">{t.v}</span> : null}
+              <span className="chem-arrow-glyph">→</span>
             </span>
           )
         }
         return (
           <span key={i} className={TONE[t.k === 't' ? 't' : t.k]}>
-            {t.v}
+            {t.k === 't' ? renderText(t.v, String(i)) : t.v}
           </span>
         )
       })}

@@ -68,18 +68,18 @@ export default function DraftPad({ resetKey }: { resetKey: string }) {
   }
 
   return (
-    <div className="rounded-card bg-white/90 p-3 ring-1 ring-slate-900/[0.05] dark:bg-white/[0.04] dark:ring-white/[0.07]">
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-[0.7rem] font-medium text-slate-400">
+    <div className="surface rounded-card p-1.5">
+      <div className="mb-1 flex items-center justify-between px-1.5">
+        <div className="flex items-center gap-1.5 text-[0.68rem] font-medium text-slate-300">
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z" />
             <path d="m13.5 6.5 4 4" />
           </svg>
           草稿纸
         </div>
-        <div className="flex gap-4">
+        <div className="flex gap-3.5">
           <button
-            className="text-[0.72rem] text-slate-400 disabled:opacity-40"
+            className="py-0.5 text-[0.72rem] text-slate-300 disabled:opacity-35"
             disabled={count === 0}
             onClick={() => {
               strokes.current.pop()
@@ -90,7 +90,7 @@ export default function DraftPad({ resetKey }: { resetKey: string }) {
             撤销
           </button>
           <button
-            className="text-[0.72rem] text-slate-400 disabled:opacity-40"
+            className="py-0.5 text-[0.72rem] text-slate-300 disabled:opacity-35"
             disabled={count === 0}
             onClick={() => {
               strokes.current = []
@@ -105,7 +105,8 @@ export default function DraftPad({ resetKey }: { resetKey: string }) {
       <div className="relative">
         <canvas
           ref={canvasRef}
-          className="draft-canvas h-44 w-full touch-none rounded-[14px] bg-white ring-1 ring-slate-900/[0.06] dark:bg-[#0E1720] dark:ring-white/10"
+          className="draft-canvas block h-52 w-full touch-none rounded-[13px]"
+          style={{ background: 'rgba(2, 9, 14, 0.42)' }}
           onPointerDown={(e) => {
             e.stopPropagation()
             e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -132,7 +133,7 @@ export default function DraftPad({ resetKey }: { resetKey: string }) {
           }}
         />
         {count === 0 ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[0.72rem] text-slate-400/80">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[0.74rem] text-slate-400/90">
             用手指或手写笔在这里写
           </div>
         ) : null}

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/schema'
 import { answerJudge } from '../db/repo'
+import { isJudgeCorrect } from '../lib/judge'
 import { ChemText } from '../chem/chem'
 
 type Phase = 'ask' | 'feedback' | 'done'
@@ -79,8 +80,9 @@ export default function JudgeSession() {
     setPhase('done')
   }
 
-  const answer = (ok: boolean) => {
+  const answer = (chosen: boolean) => {
     if (!current || phase !== 'ask') return
+    const ok = isJudgeCorrect(chosen, current.answer)
     setAnswered((n) => n + 1)
     setLastOk(ok)
     void answerJudge(current.id, ok)
@@ -202,17 +204,18 @@ export default function JudgeSession() {
   const progress = Math.round((idx / queue.length) * 100)
 
   return (
-    <div className="pad-bottom flex min-h-full flex-col px-5 pt-4">
-      <div className="flex items-center gap-3">
+    <div className="flex min-h-svh flex-col">
+      <div className="flex items-center gap-3 px-3 pt-3">
         <button
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/80 text-lg text-slate-500 ring-1 ring-slate-900/[0.06] active:scale-95 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[0.95rem] text-slate-300"
+          style={{ background: 'rgba(255,255,255,0.08)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.1)' }}
           onClick={() => nav('/judge')}
         >
           ✕
         </button>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/10">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-brand to-[#93CBFF] transition-all duration-300 dark:from-brand-dark dark:to-[#B9DFFF]"
+            className="h-full rounded-full bg-gradient-to-r from-brand-dark to-[#B9DFFF] transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -221,55 +224,53 @@ export default function JudgeSession() {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center py-5">
+      <div className="flex flex-1 flex-col justify-center px-3 py-4">
         <div className="flex items-center justify-center gap-2">
           <span className="chip">{round === 2 ? '错题重练' : '判断对错'}</span>
           <span className="max-w-[60%] truncate text-[0.7rem] text-slate-400">{current.module}</span>
         </div>
 
-        <div className="surface relative mt-4 overflow-hidden px-6 py-8">
-          <div className="pointer-events-none absolute left-3 top-1 select-none font-serif text-[4rem] leading-none text-brand/10 dark:text-brand/20" aria-hidden>
+        <div className="surface relative mt-3 overflow-hidden px-6 py-7">
+          <div className="pointer-events-none absolute left-3 top-1 select-none font-serif text-[4rem] leading-none text-brand/15" aria-hidden>
             “
           </div>
-          <div className="relative text-center font-display text-[1.22rem] font-medium leading-relaxed">
+          <div className="relative text-center text-[1.24rem] font-medium leading-relaxed text-white">
             <ChemText text={current.statement} />
           </div>
-          <div className="mt-6 text-center text-[0.68rem] tracking-wide text-slate-400">这句话对，还是错？</div>
+          <div className="mt-5 text-center text-[0.68rem] tracking-wide text-slate-400">这句话对，还是错？</div>
         </div>
 
         {phase === 'feedback' ? (
           <div
-            className={`animate-rise mt-4 overflow-hidden rounded-card ring-1 ${
-              lastOk
-                ? 'bg-[#F1FBF5] ring-[#C9EBD8] dark:bg-[#0C2A20]/70 dark:ring-[#155E43]'
-                : 'bg-[#FEF4F4] ring-[#F3D0D0] dark:bg-[#2D1515]/70 dark:ring-[#7F1D1D]'
+            className={`animate-rise mt-3 overflow-hidden rounded-card backdrop-blur-xl ${
+              lastOk ? 'bg-[#0C2A20]/55 ring-1 ring-[#155E43]' : 'bg-[#2D1515]/55 ring-1 ring-[#7F1D1D]'
             }`}
           >
             <div className="flex items-center gap-2 px-4 py-3">
               <span
                 className={`grid h-6 w-6 place-items-center rounded-full text-[0.72rem] font-bold ${
-                  lastOk ? 'bg-[#D7F3E3] text-[#047857] dark:bg-[#115E43] dark:text-[#6EE7B7]' : 'bg-[#F9DEDE] text-[#B91C1C] dark:bg-[#7F1D1D] dark:text-[#FCA5A5]'
+                  lastOk ? 'bg-[#115E43] text-[#6EE7B7]' : 'bg-[#7F1D1D] text-[#FCA5A5]'
                 }`}
               >
                 {lastOk ? '✓' : '✗'}
               </span>
-              <span className={`text-sm font-semibold ${lastOk ? 'text-[#047857] dark:text-[#6EE7B7]' : 'text-[#B91C1C] dark:text-[#FCA5A5]'}`}>
+              <span className={`serif-cn text-[1.06rem] font-semibold ${lastOk ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}>
                 {lastOk ? '答对了' : '答错了'}
               </span>
             </div>
 
-            <div className="bg-white/70 px-4 pb-4 pt-3 dark:bg-[#0E1720]/50">
+            <div className="border-t border-white/[0.08] bg-[#040B12]/40 px-4 pb-3.5 pt-3">
               {!lastOk ? (
-                <div className="text-[0.86rem] leading-relaxed">
-                  <span className="text-[0.72rem] font-medium text-slate-400">正确说法 · </span>
+                <div className="text-[0.88rem] leading-relaxed text-slate-100">
+                  <span className="text-[0.7rem] font-medium text-slate-400">正确说法 · </span>
                   <ChemText text={current.correction ?? ''} />
                 </div>
               ) : null}
-              <div className={`flex gap-2 text-[0.8rem] leading-relaxed ${lastOk ? '' : 'mt-2'}`}>
-                <span className="mt-0.5 h-fit shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[0.64rem] font-medium text-slate-500 dark:bg-white/[0.07] dark:text-slate-400">
+              <div className={`flex gap-2 text-[0.82rem] leading-relaxed ${lastOk ? '' : 'mt-2'}`}>
+                <span className="mt-0.5 h-fit shrink-0 rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[0.62rem] font-medium text-slate-300">
                   解析
                 </span>
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="text-slate-300">
                   <ChemText text={current.why || '这句话本身是正确的，记住这个结论。'} />
                 </span>
               </div>
@@ -278,27 +279,33 @@ export default function JudgeSession() {
         ) : null}
       </div>
 
-      <div className="shrink-0">
+      <div
+        className={`sticky bottom-0 z-20 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] ${
+          phase === 'ask' ? '' : 'pt-2'
+        }`}
+      >
         {phase === 'ask' ? (
           <div className="grid grid-cols-2 gap-3">
             <button
-              className="flex items-center justify-center gap-2 rounded-card bg-[#F1FBF5] py-4 text-[1rem] font-semibold text-[#047857] ring-1 ring-[#C9EBD8] transition active:scale-[0.98] dark:bg-[#0C2A20] dark:text-[#6EE7B7] dark:ring-[#155E43]"
+              className="serif-cn flex items-center justify-center gap-2 rounded-card bg-[#0C2A20] py-4 text-[1.08rem] font-semibold text-[#6EE7B7] ring-1 ring-[#155E43] transition active:scale-[0.98]"
               onClick={() => answer(true)}
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-white/80 text-[0.72rem] dark:bg-[#115E43]">✓</span>
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-[#115E43] text-[0.72rem]">✓</span>
               正确
             </button>
             <button
-              className="flex items-center justify-center gap-2 rounded-card bg-[#FEF4F4] py-4 text-[1rem] font-semibold text-[#B91C1C] ring-1 ring-[#F3D0D0] transition active:scale-[0.98] dark:bg-[#2D1515] dark:text-[#FCA5A5] dark:ring-[#7F1D1D]"
+              className="serif-cn flex items-center justify-center gap-2 rounded-card bg-[#2D1515] py-4 text-[1.08rem] font-semibold text-[#FCA5A5] ring-1 ring-[#7F1D1D] transition active:scale-[0.98]"
               onClick={() => answer(false)}
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-white/80 text-[0.72rem] dark:bg-[#7F1D1D]">✗</span>
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-[#7F1D1D] text-[0.72rem]">✗</span>
               错误
             </button>
           </div>
         ) : (
-          <div className="flex justify-center">
-            <button className="action-link" onClick={goNext}>继续</button>
+          <div className="surface px-4 py-3.5">
+            <button className="action-link" onClick={goNext}>
+              继续
+            </button>
           </div>
         )}
       </div>

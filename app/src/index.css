@@ -80,19 +80,55 @@ button {
 }
 
 @layer components {
-  /* 磨砂玻璃卡片：半透明 + 模糊 + 极细描边
-     深色下必须压一层深色底（照片透上来会吃掉文字对比度），靠 backdrop-blur 保留背景的呼吸感 */
+  /* 液态玻璃：强模糊 + 半透渐变 + 顶部 1px 高光边 + 极细亮描边
+     不压死黑底，照片透上来但被 blur 打散，文字仍然压得住 */
   .surface {
-    @apply rounded-card bg-white/70 ring-1 ring-slate-900/[0.05] backdrop-blur-md dark:bg-[#08131C]/[0.74] dark:ring-white/[0.09];
-    box-shadow: 0 20px 44px -32px rgba(10, 25, 35, 0.5);
+    position: relative;
+    border-radius: 18px;
+    -webkit-backdrop-filter: blur(34px) saturate(160%);
+    backdrop-filter: blur(34px) saturate(160%);
+    background-image: linear-gradient(
+      157deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 42%,
+      rgba(5, 13, 20, 0.42) 100%
+    );
+    background-color: rgba(8, 19, 28, 0.44);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+      0 24px 48px -34px rgba(0, 0, 0, 0.9);
   }
 
   .surface-soft {
-    @apply rounded-card bg-brand/[0.08] ring-1 ring-brand/15 backdrop-blur-md dark:bg-[#0B1B27]/[0.72] dark:ring-brand/25;
+    position: relative;
+    border-radius: 18px;
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    backdrop-filter: blur(26px) saturate(150%);
+    background-image: linear-gradient(157deg, rgba(124, 184, 245, 0.18) 0%, rgba(6, 16, 24, 0.28) 100%);
+    background-color: rgba(13, 32, 45, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(190, 223, 250, 0.2),
+      inset 0 0 0 1px rgba(124, 184, 245, 0.16);
+  }
+
+  /* 贴底的液态玻璃条：内容从它下面滚过去 */
+  .glass-bar {
+    -webkit-backdrop-filter: blur(32px) saturate(170%);
+    backdrop-filter: blur(32px) saturate(170%);
+    background-image: linear-gradient(
+      180deg,
+      rgba(5, 13, 20, 0.28) 0%,
+      rgba(5, 13, 20, 0.76) 52%,
+      rgba(4, 11, 17, 0.93) 100%
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[0.7rem] font-medium text-slate-500 ring-1 ring-slate-900/[0.05] backdrop-blur-sm dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/[0.08];
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] font-medium text-slate-300;
+    background-color: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
   }
 
   .btn-primary {
@@ -123,14 +159,76 @@ button {
   }
 
   .draft-canvas {
-    background-image: radial-gradient(circle, rgba(74, 158, 234, 0.2) 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgba(124, 184, 245, 0.34) 1px, transparent 1px);
     background-size: 18px 18px;
     background-position: 6px 6px;
   }
 
   .dark .draft-canvas {
-    background-image: radial-gradient(circle, rgba(124, 184, 245, 0.22) 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgba(146, 198, 250, 0.34) 1px, transparent 1px);
   }
+}
+
+/* 只在指定标签上用的宋体（中文字体排前面，避免 Georgia 的西文字形先命中把中文挤歪） */
+.serif-cn {
+  font-family: 'Noto Serif CJK SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, serif;
+  letter-spacing: 0.02em;
+}
+
+/* 化学式：不强制字重，全部继承母级；上下标用精确位移，不做 align-sub 的粗放跳位 */
+.chem-t {
+  letter-spacing: 0.005em;
+  font-weight: 600;
+}
+
+/* 等号在多数中英混排字体里太短，单独拉宽才像化学方程式 */
+.chem-eq {
+  display: inline-block;
+  font-weight: 700;
+  transform: scaleX(1.55);
+  transform-origin: center;
+  margin: 0 0.06em;
+}
+
+.chem-plus {
+  margin: 0 0.02em;
+}
+
+.chem-sub {
+  font-size: 0.7em;
+  vertical-align: -0.22em;
+  line-height: 0;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+
+.chem-sup {
+  font-size: 0.66em;
+  vertical-align: 0.46em;
+  line-height: 0;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+
+/* 箭头：条件在上、箭头在下，整体贴中 */
+.chem-arrow {
+  margin: 0 0.16em;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.chem-arrow-cond {
+  font-size: 0.52em;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  opacity: 0.9;
+  transform: translateY(0.12em);
+}
+
+.chem-arrow-glyph {
+  font-size: 0.92em;
+  line-height: 0.72;
+  letter-spacing: 0;
 }
 
 @keyframes rise-in {

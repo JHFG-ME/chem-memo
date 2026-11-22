@@ -87,17 +87,25 @@ describe('应用冒烟（真实渲染 + IndexedDB）', () => {
     await waitFor(() => expect(screen.queryByText('用手指或手写笔在这里写')).toBeNull())
   }, 20000)
 
-  it('判断题会话：答错后展示正确说法，答对也展示解析', async () => {
+  it('判断题会话：无论对错都给出反馈与解析', async () => {
     window.history.pushState({}, '', '/judge/session?size=2&scope=all')
     render(<App />)
     await waitFor(() => expect(screen.getByRole('button', { name: /正确/ })).toBeTruthy(), { timeout: 10000 })
+    // 抽到哪张卡是随机的，所以只断言"一定有反馈 + 一定有解析"；
+    // 点「错误」是否判对，由 lib/judge.test.ts 的确定性用例守住
     fireEvent.click(screen.getByRole('button', { name: /错误/ }))
-    await waitFor(() => expect(screen.getByText('答错了')).toBeTruthy(), { timeout: 10000 })
-    expect(screen.getByText(/正确说法/)).toBeTruthy()
+    await waitFor(
+      () => expect(screen.getByText(/答对了|答错了/)).toBeTruthy(),
+      { timeout: 10000 },
+    )
+    expect(screen.getByText('解析')).toBeTruthy()
     fireEvent.click(screen.getByText('继续'))
     await waitFor(() => expect(screen.getByRole('button', { name: /正确/ })).toBeTruthy(), { timeout: 10000 })
     fireEvent.click(screen.getByRole('button', { name: /正确/ }))
-    await waitFor(() => expect(screen.getByText('答对了')).toBeTruthy(), { timeout: 10000 })
+    await waitFor(
+      () => expect(screen.getByText(/答对了|答错了/)).toBeTruthy(),
+      { timeout: 10000 },
+    )
     expect(screen.getByText('解析')).toBeTruthy()
   }, 20000)
 

@@ -6,6 +6,9 @@ import { ChemText } from '../chem/chem'
 
 type Filter = 'all' | 'weak' | 'star'
 
+const STAR_PATH =
+  'M12 2.6l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.62l-5.88 3.09 1.12-6.55L2.48 9.52l6.58-.96z'
+
 export default function Cards() {
   const nav = useNavigate()
   const cards = useLiveQuery(() => db.cards.toArray(), [], undefined)
@@ -43,15 +46,15 @@ export default function Cards() {
   }
 
   return (
-    <div className="px-6 pb-8 pt-5">
+    <div className="px-5 pb-8 pt-4">
       <div className="flex items-start justify-between">
         <div>
           <div className="label-caps">equations.</div>
-          <h1 className="mt-1.5 font-display text-[1.5rem] font-bold">方程式卡片库</h1>
+          <h1 className="mt-1 text-[1.55rem] font-bold tracking-tight text-white">方程式卡片库</h1>
         </div>
         <div className="text-right">
-          <div className="font-display text-[1.7rem] font-bold leading-none text-brand dark:text-brand-dark">{total}</div>
-          <div className="mt-1 text-[0.66rem] text-slate-400">张卡 · 掌握 {pct}%</div>
+          <div className="font-display text-[1.7rem] font-bold leading-none text-brand-dark">{total}</div>
+          <div className="mt-1 text-[0.64rem] text-slate-400">张卡 · 掌握 {pct}%</div>
         </div>
       </div>
 
@@ -66,7 +69,12 @@ export default function Cards() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="搜题干或模块名"
-          className="w-full rounded-card bg-white/90 py-3 pl-10 pr-3 text-sm outline-none ring-1 ring-slate-900/[0.06] transition focus:ring-brand/40 dark:bg-white/[0.06] dark:text-slate-100 dark:ring-white/[0.08]"
+          className="w-full rounded-card border-0 py-2.5 pl-10 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500"
+          style={{
+            background: 'rgba(255,255,255,0.08)',
+            boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.1), inset 0 1px 0 rgba(255,255,255,0.12)',
+            backdropFilter: 'blur(20px)',
+          }}
         />
       </div>
 
@@ -80,89 +88,120 @@ export default function Cards() {
             key={k}
             onClick={() => setFilter(k)}
             className={`rounded-full px-3.5 py-1.5 text-[0.72rem] font-medium transition ${
-              filter === k
-                ? 'bg-brand text-white shadow-sm dark:bg-brand text-[#08131C]'
-                : 'bg-white/80 text-slate-500 ring-1 ring-slate-900/[0.05] dark:bg-white/[0.06] dark:text-slate-400 dark:ring-white/10'
+              filter === k ? 'bg-brand text-[#061019] shadow-sm' : 'text-slate-300'
             }`}
+            style={
+              filter === k
+                ? undefined
+                : { background: 'rgba(255,255,255,0.07)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.09)' }
+            }
           >
             {label}
           </button>
         ))}
       </div>
 
-      <div className="mt-5 space-y-5">
-        {[...groups.entries()].map(([chapter, modules]) => (
-          <div key={chapter}>
-            <div className="px-1 text-[0.78rem] font-semibold tracking-wide text-slate-500 dark:text-slate-400">{chapter}</div>
-            <div className="mt-2 space-y-2.5">
+      <div className="mt-4 space-y-3">
+        {[...groups.entries()].map(([chapter, modules]) => {
+          const cTotal = [...modules.values()].reduce((n, l) => n + l.length, 0)
+          const cOk = [...modules.values()].reduce((n, l) => n + l.filter((c) => mastered(c.id)).length, 0)
+          const cPct = cTotal ? Math.round((cOk / cTotal) * 100) : 0
+          return (
+            <div key={chapter} className="surface overflow-hidden">
+              <div className="flex items-baseline justify-between px-4 pb-1 pt-3">
+                <div className="text-[0.8rem] font-semibold tracking-wide text-slate-100">{chapter}</div>
+                <div className="text-[0.64rem] tabular-nums text-slate-500">
+                  {cTotal} 张 · {cPct}%
+                </div>
+              </div>
+
               {[...modules.entries()].map(([module, list]) => {
                 const mOk = list.filter((c) => mastered(c.id)).length
                 const mPct = Math.round((mOk / list.length) * 100)
                 const opened = open === module
                 return (
-                  <div key={module} className="surface overflow-hidden">
+                  <div key={module}>
                     <button
-                      className="w-full px-4 py-3.5 text-left"
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left active:bg-white/[0.04]"
                       onClick={() => setOpen(opened ? null : module)}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="min-w-0 flex-1 text-sm font-medium">{module}</span>
-                        <span className="shrink-0 text-[0.68rem] tabular-nums text-slate-400">{list.length} 张 · {mPct}%</span>
-                        <svg
-                          viewBox="0 0 24 24"
-                          className={`h-4 w-4 shrink-0 text-slate-300 transition-transform dark:text-slate-500 ${opened ? 'rotate-90' : ''}`}
-                          fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-                        >
-                          <path d="m9 5 7 7-7 7" />
-                        </svg>
-                      </div>
-                      <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.07]">
-                        <div className="h-full rounded-full bg-gradient-to-r from-brand to-[#9BD1FF] dark:from-brand-dark dark:to-[#C4E4FF]" style={{ width: `${mPct}%` }} />
-                      </div>
+                      <span className="min-w-0 flex-1 text-[0.86rem] font-medium leading-snug text-slate-100">{module}</span>
+                      <span className="shrink-0 text-[0.66rem] tabular-nums text-slate-400">
+                        {list.length} 张 · {mPct}%
+                      </span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform ${opened ? 'rotate-90' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                      >
+                        <path d="m9 5 7 7-7 7" />
+                      </svg>
                     </button>
 
+                    <div className="h-[2px] bg-white/[0.05]">
+                      <div
+                        className="h-full bg-gradient-to-r from-brand to-[#A9D8FF]"
+                        style={{ width: `${mPct}%` }}
+                      />
+                    </div>
+
                     {opened ? (
-                      <div className="border-t border-slate-900/[0.05] px-4 pb-2 pt-3 dark:border-white/[0.07]">
+                      <div className="bg-[#040B12]/45 px-3.5 pb-2 pt-2.5">
                         <button
-                          className="rounded-full bg-brand-soft px-3.5 py-1.5 text-[0.7rem] font-semibold text-brand dark:bg-brand/15 dark:text-brand-dark"
+                          className="rounded-full bg-brand/15 px-3 py-1.5 text-[0.7rem] font-semibold text-brand-dark"
                           onClick={() => nav(`/review?module=${encodeURIComponent(module)}`)}
                         >
                           整组练
                         </button>
-                        <div className="mt-1 divide-y divide-slate-900/[0.04] dark:divide-white/[0.05]">
+                        <div className="mt-1.5 divide-y divide-white/[0.05]">
                           {list.map((c) => {
                             const r = srs.get(c.id)
-                            const tone =
-                              mastered(c.id) ? 'bg-emerald-500' : r && r.state !== 0 ? 'bg-amber-400' : 'bg-slate-300'
+                            const tone = mastered(c.id)
+                              ? 'bg-emerald-400'
+                              : r && r.state !== 0
+                                ? 'bg-amber-400'
+                                : 'bg-slate-600'
                             return (
-                              <div key={c.id} className="flex items-start gap-2.5 py-2.5">
-                                <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${tone}`} />
-                                <button className="min-w-0 flex-1 text-left" onClick={() => nav(`/review?card=${c.id}`)}>
-                                  <div className="text-[0.88rem] leading-relaxed">
+                              <div key={c.id} className="flex items-start gap-2 py-2">
+                                <span className={`mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full ${tone}`} />
+                                <button
+                                  className="min-w-0 flex-1 text-left"
+                                  onClick={() => nav(`/review?card=${c.id}`)}
+                                >
+                                  <div className="text-[0.98rem] leading-relaxed text-slate-50">
                                     <ChemText text={c.question} />
-                                    <span className="ml-1 text-[0.64rem] text-slate-400">P{c.page}</span>
                                   </div>
                                   <ChemText
                                     text={c.answer}
-                                    size="text-[0.82rem]"
-                                    className="mt-1 block font-normal leading-relaxed text-slate-500 dark:text-slate-400"
+                                    size="text-[0.9rem]"
+                                    className="mt-1 block font-normal leading-relaxed text-slate-300"
                                   />
                                 </button>
                                 <button
                                   aria-label={c.starred ? '取消星标' : '加星标'}
-                                  className={`mt-0.5 shrink-0 ${c.starred ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'}`}
+                                  className={`-mr-1 mt-0.5 shrink-0 p-1 ${c.starred ? 'text-amber-400' : 'text-slate-600'}`}
                                   onClick={() => void db.cards.update(c.id, { starred: !c.starred })}
                                 >
-                                  <svg viewBox="0 0 24 24" className="h-[15px] w-[15px]" fill={c.starred ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-                                    <path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7-1-5.8-4.2-4.1-5.8-.8Z" />
+                                  <svg
+                                    viewBox="0 0 24 24"
+                                    className="h-4 w-4"
+                                    fill={c.starred ? 'currentColor' : 'none'}
+                                    stroke="currentColor"
+                                    strokeWidth="1.5"
+                                    strokeLinejoin="round"
+                                  >
+                                    <path d={STAR_PATH} />
                                   </svg>
                                 </button>
                                 <button
                                   aria-label={c.disabled ? '恢复这张卡' : '标记为太简单'}
-                                  className={`mt-0.5 shrink-0 ${c.disabled ? 'text-brand dark:text-brand-dark' : 'text-slate-300 dark:text-slate-600'}`}
+                                  className={`-mr-1 mt-0.5 shrink-0 p-1 ${c.disabled ? 'text-brand' : 'text-slate-600'}`}
                                   onClick={() => void db.cards.update(c.id, { disabled: !c.disabled })}
                                 >
-                                  <svg viewBox="0 0 24 24" className="h-[15px] w-[15px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
                                     <circle cx="12" cy="12" r="8.2" />
                                     <path d="m6.2 6.2 11.6 11.6" />
                                   </svg>
@@ -177,8 +216,8 @@ export default function Cards() {
                 )
               })}
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )
