@@ -1,38 +1,39 @@
-# ---- 依赖与构建产物 ----
+# 依赖与构建产物
 node_modules/
 dist/
 dist-ssr/
-build/
-.vite/
+*.local
 
-# ---- 安卓构建产物 ----
+# 安卓构建产物
+app/android/**/build/
 app/android/.gradle/
-app/android/build/
-app/android/app/build/
-app/android/app/src/main/assets/public/
 app/android/local.properties
+app/android/gradle-*.zip
+app/android/app/release/
 *.apk
 *.aab
-
-# ---- 签名材料（绝不能进仓库）----
-*.jks
 *.keystore
+*.jks
+
+# 签名口令（绝不入库）
 app/android/keystore.properties
 
-# ---- 课本原始素材（版权 + 体积大，不进仓库）----
+# 私人素材：三张背景原图只作 prep_bg.py 的输入，压缩后的成品在 app/public/ 里
+assets-src/
+
+# 原始资料：教材 PDF、OCR 出来的 docx、抓取中间产物
 *.pdf
 *.docx
 content/raw/
 content/candidates/
 
-# ---- 临时/截图 ----
-shots/
+# 本地自查工具与截图
 app/phone-preview.html
-*.log
+shots/
+
+# 编辑器与系统
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
-
-# ---- Gradle ���а����������ߣ������ֿ⣩----
-app/android/gradle-*.zip
-app/android/gradle/
-
+*.log
