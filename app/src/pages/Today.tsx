@@ -32,7 +32,9 @@ export default function Today() {
   const plan = buildQueue(cards, srs, settings)
   const total = plan.queue.length
   const minutes = Math.round((total * 25) / 60)
-  const pool = judgeStats.filter((s) => s.wrongs > 0).length
+  const eqWrong = srsRows.filter((r) => (r.wrongs ?? 0) > 0).length
+  const judgeWrong = judgeStats.filter((s) => s.wrongs > 0).length
+  const pool = eqWrong + judgeWrong
   const week = forecast7(cards, srs)
   const days = daysTo(settings.examDate)
 
@@ -109,7 +111,7 @@ export default function Today() {
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <button
-          onClick={() => nav('/judge?pool=1')}
+          onClick={() => nav(eqWrong > 0 ? '/review?pool=1' : '/judge?pool=1')}
           className="surface flex items-center gap-3 px-4 py-3.5 text-left transition active:scale-[0.99]"
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FFF4E8] text-[#C2761B] dark:bg-[#C2761B]/15 dark:text-[#F4B860]">

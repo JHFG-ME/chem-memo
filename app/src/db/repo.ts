@@ -1,4 +1,4 @@
-﻿import {
+import {
   db,
   DEFAULT_SETTINGS,
   type JudgeStat,
@@ -64,8 +64,10 @@ export async function rateCard(cardId: string, rating: Rating): Promise<number> 
   const now = Date.now()
   const prev = (await db.srs.get(cardId)) ?? emptySrs(cardId, now)
   const { row, days } = rate(prev, rating, now)
+  // 常错池只增不清：忘一次记一次，模糊也会让间隔缩到会了的一半以内
+  const rowWithWrongs = { ...row, wrongs: (prev.wrongs ?? 0) + (rating === 1 ? 1 : 0) }
   await db.transaction('rw', db.srs, db.stats, async () => {
-    await db.srs.put(row)
+    await db.srs.put(rowWithWrongs)
     const key = todayKey()
     const s = (await db.stats.get(key)) ?? emptyStat(key)
     s.reviewed += 1

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Rating } from '../db/schema'
@@ -70,6 +70,21 @@ export default function Review() {
       setStart(Date.now())
       return
     }
+    if (params.get('pool')) {
+      // 常错池：只练漏过的方程式，按漏的次数从多到少
+      void (async () => {
+        const rows = await db.srs.toArray()
+        const lapse = new Map(rows.map((r) => [r.cardId, r.wrongs ?? 0]))
+        const ids = cards
+          .filter((c) => !c.disabled && (lapse.get(c.id) ?? 0) > 0)
+          .sort((a, b) => (lapse.get(b.id) ?? 0) - (lapse.get(a.id) ?? 0))
+          .slice(0, 20)
+          .map((c) => c.id)
+        setQueue(ids)
+        setStart(Date.now())
+      })()
+      return
+    }
     resumedRef.current = true
     void (async () => {
       const snap = await loadSession()
@@ -104,7 +119,7 @@ export default function Review() {
 
   if (resume) {
     return (
-      <div className="flex min-h-svh flex-col justify-center px-5 pb-16">
+      <div className="flex h-full flex-col justify-center px-5 pb-16">
         <div className="surface px-6 py-8 text-center">
           <div className="text-center text-[1.6rem] leading-none opacity-80">📖</div>
           <div className="mt-3 text-[1.26rem] font-semibold text-white">继续上次？</div>
@@ -175,7 +190,10 @@ export default function Review() {
       setAgainIds(again)
       setQueue(q)
     }
-    void saveSession({ kind: 'equation', queue: q, index: idx + 1, retryIds: again, startedAt: start, updatedAt: Date.now() })
+    // 只有"还没背完"才留进度快照；否则一组背完会留下一个 index == length 的僵尸会话
+    if (idx + 1 < q.length) {
+      void saveSession({ kind: 'equation', queue: q, index: idx + 1, retryIds: again, startedAt: start, updatedAt: Date.now() })
+    }
 
     window.setTimeout(() => {
       setDays(null)
@@ -268,8 +286,8 @@ export default function Review() {
   const progress = Math.round((idx / queue.length) * 100)
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <div className="flex-1 px-3 pt-3">
+    <div className="flex h-full flex-col">
+      <div className="flex-1 px-3 pt-1.5">
         <div className="flex items-center gap-3 px-1">
           <button
             className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[0.95rem] text-slate-300"
@@ -325,19 +343,19 @@ export default function Review() {
                   {current.phenomenon ? (
                     <div className="flex gap-2 text-[0.85rem] leading-relaxed">
                       <span className="mt-0.5 h-fit shrink-0 rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[0.64rem] font-medium text-slate-300">现象</span>
-                      <span className="text-slate-200">{current.phenomenon}</span>
+                      <span className="text-slate-200"><ChemText text={current.phenomenon} /></span>
                     </div>
                   ) : null}
                   {current.principle ? (
                     <div className="flex gap-2 text-[0.85rem] leading-relaxed">
                       <span className="mt-0.5 h-fit shrink-0 rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[0.64rem] font-medium text-slate-300">原理</span>
-                      <span className="text-slate-200">{current.principle}</span>
+                      <span className="text-slate-200"><ChemText text={current.principle} /></span>
                     </div>
                   ) : null}
                   {current.pitfall ? (
                     <div className="flex gap-2 text-[0.85rem] leading-relaxed">
                       <span className="mt-0.5 h-fit shrink-0 rounded-md bg-[#B45309]/20 px-1.5 py-0.5 text-[0.64rem] font-medium text-[#F4B860]">易错</span>
-                      <span className="text-[#F4B860]">{current.pitfall}</span>
+                      <span className="text-[#F4B860]"><ChemText text={current.pitfall} /></span>
                     </div>
                   ) : null}
                 </div>

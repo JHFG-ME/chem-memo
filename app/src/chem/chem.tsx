@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react'
 
-export type Tok = { k: 't' | 'sub' | 'sup' | 'arrow'; v: string }
+export type Tok = { k: 't' | 'sub' | 'sup' | 'arrow'; v: string; g?: '→' | '⇌' }
 
-/** 解析存储标记：_{下标}、^{上标}、—条件→ */
+/** 解析存储标记：_{下标}、^{上标}、—条件→、—条件⇌ */
 export function tokenize(src: string): Tok[] {
   const out: Tok[] = []
-  const re = /_\{([^{}]*)\}|\^\{([^{}]*)\}|—([^—→]*)→/g
+  const re = /_\{([^{}]*)\}|\^\{([^{}]*)\}|—([^—→⇌]*)(→|⇌)/g
   let last = 0
   let m: RegExpExecArray | null
   while ((m = re.exec(src)) !== null) {
     if (m.index > last) out.push({ k: 't', v: src.slice(last, m.index) })
     if (m[1] !== undefined) out.push({ k: 'sub', v: m[1] })
     else if (m[2] !== undefined) out.push({ k: 'sup', v: m[2] })
-    else out.push({ k: 'arrow', v: m[3] ?? '' })
+    else out.push({ k: 'arrow', v: m[3] ?? '', g: (m[4] as '→' | '⇌') ?? '→' })
     last = re.lastIndex
   }
   if (last < src.length) out.push({ k: 't', v: src.slice(last) })
@@ -70,7 +70,7 @@ export function toPlain(src: string): string {
     .map((t) => {
       if (t.k === 'sub') return mapText(t.v, SUBS)
       if (t.k === 'sup') return mapText(t.v, SUPS)
-      if (t.k === 'arrow') return t.v ? `→(${t.v})` : '→'
+      if (t.k === 'arrow') return t.v ? `→(${t.v})` : (t.g ?? '→')
       return t.v
     })
     .join('')
@@ -94,6 +94,32 @@ function renderText(v: string, key: string): ReactNode {
   ))
 }
 
+/* 箭头上的条件（如 MnO_{2}/△）也可能带下标，同样要解析 */
+function renderCond(v: string): ReactNode {
+  return tokens(v).map((t, i) => {
+    if (t.k === 'sub') {
+      return (
+        <span key={i} className={TONE.sub}>
+          {t.v}
+        </span>
+      )
+    }
+    if (t.k === 'sup') {
+      return (
+        <span key={i} className={TONE.sup}>
+          {t.v}
+        </span>
+      )
+    }
+    if (t.k === 'arrow') return null
+    return (
+      <span key={i} className={TONE.t}>
+        {t.v}
+      </span>
+    )
+  })
+}
+
 export function ChemText({
   text,
   className = '',
@@ -109,8 +135,8 @@ export function ChemText({
         if (t.k === 'arrow') {
           return (
             <span key={i} className="chem-arrow inline-flex flex-col items-center align-middle">
-              {t.v ? <span className="chem-arrow-cond">{t.v}</span> : null}
-              <span className="chem-arrow-glyph">→</span>
+              {t.v ? <span className="chem-arrow-cond">{renderCond(t.v)}</span> : null}
+              <span className="chem-arrow-glyph">{t.g ?? '→'}</span>
             </span>
           )
         }

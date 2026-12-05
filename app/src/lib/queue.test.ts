@@ -11,7 +11,7 @@ function card(id: string, module: string, page = 1): Card {
 
 function srs(id: string, due: number, state: 0 | 2 = 2): SrsRow {
   return {
-    cardId: id, due, stability: 5, difficulty: 5, reps: 2, lapses: 0,
+    cardId: id, due, stability: 5, difficulty: 5, reps: 2, lapses: 0, wrongs: 0,
     state, elapsedDays: 1, scheduledDays: 1, learningSteps: 0, lastRating: 3, lastReviewedAt: due - 86400000,
   }
 }

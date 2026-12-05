@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/schema'
@@ -18,6 +18,7 @@ export default function JudgeSession() {
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ask')
   const [lastOk, setLastOk] = useState(false)
+  const [lastUnknown, setLastUnknown] = useState(false)
   const [answered, setAnswered] = useState(0)
   const [round, setRound] = useState(1)
   const [allWrongs, setAllWrongs] = useState<string[]>([])
@@ -80,11 +81,13 @@ export default function JudgeSession() {
     setPhase('done')
   }
 
-  const answer = (chosen: boolean) => {
+  const answer = (chosen: boolean | null) => {
     if (!current || phase !== 'ask') return
-    const ok = isJudgeCorrect(chosen, current.answer)
+    const unknown = chosen === null
+    const ok = unknown ? false : isJudgeCorrect(chosen, current.answer)
     setAnswered((n) => n + 1)
     setLastOk(ok)
+    setLastUnknown(unknown)
     void answerJudge(current.id, ok)
     if (!ok) {
       wrongsRef.current = [...wrongsRef.current, current.id]
@@ -204,8 +207,8 @@ export default function JudgeSession() {
   const progress = Math.round((idx / queue.length) * 100)
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <div className="flex items-center gap-3 px-3 pt-3">
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-3 px-3 pt-1.5">
         <button
           className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[0.95rem] text-slate-300"
           style={{ background: 'rgba(255,255,255,0.08)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.1)' }}
@@ -243,23 +246,45 @@ export default function JudgeSession() {
         {phase === 'feedback' ? (
           <div
             className={`animate-rise mt-3 overflow-hidden rounded-card backdrop-blur-xl ${
-              lastOk ? 'bg-[#0C2A20]/55 ring-1 ring-[#155E43]' : 'bg-[#2D1515]/55 ring-1 ring-[#7F1D1D]'
+              lastUnknown
+                ? 'bg-[#1A222E]/60 ring-1 ring-[#3B4A60]'
+                : lastOk
+                  ? 'bg-[#0C2A20]/55 ring-1 ring-[#155E43]'
+                  : 'bg-[#2D1515]/55 ring-1 ring-[#7F1D1D]'
             }`}
           >
             <div className="flex items-center justify-center gap-2 px-4 py-3">
               <span
                 className={`grid h-6 w-6 place-items-center rounded-full text-[0.72rem] font-bold ${
-                  lastOk ? 'bg-[#115E43] text-[#6EE7B7]' : 'bg-[#7F1D1D] text-[#FCA5A5]'
+                  lastUnknown
+                    ? 'bg-[#33415A] text-[#CBD5E1]'
+                    : lastOk
+                      ? 'bg-[#115E43] text-[#6EE7B7]'
+                      : 'bg-[#7F1D1D] text-[#FCA5A5]'
                 }`}
               >
-                {lastOk ? '✓' : '✗'}
+                {lastUnknown ? '?' : lastOk ? '✓' : '✗'}
               </span>
-              <span className={`text-[1.06rem] font-semibold ${lastOk ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}>
-                {lastOk ? '答对了' : '答错了'}
+              <span
+                className={`text-[1.06rem] font-semibold ${
+                  lastUnknown ? 'text-[#CBD5E1]' : lastOk ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'
+                }`}
+              >
+                {lastUnknown ? '不会就先记下来' : lastOk ? '答对了' : '答错了'}
               </span>
             </div>
 
             <div className="border-t border-white/[0.08] bg-[#040B12]/40 px-4 pb-3.5 pt-3">
+              {lastUnknown ? (
+                <div className="mb-2 text-[0.86rem] leading-relaxed text-slate-200">
+                  这句话本身是
+                  <span
+                    className={`mx-1 font-semibold ${current.answer ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}
+                  >
+                    {current.answer ? '对的' : '错的'}
+                  </span>
+                </div>
+              ) : null}
               {!lastOk ? (
                 <div className="text-[0.88rem] leading-relaxed text-slate-100">
                   <span className="text-[0.7rem] font-medium text-slate-400">正确说法 · </span>
@@ -285,20 +310,27 @@ export default function JudgeSession() {
         }`}
       >
         {phase === 'ask' ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[1fr_1fr_0.72fr] gap-2.5">
             <button
-              className="flex items-center justify-center gap-2 rounded-card bg-[#0C2A20] py-4 text-[1.08rem] font-semibold text-[#6EE7B7] ring-1 ring-[#155E43] transition active:scale-[0.98]"
+              className="flex items-center justify-center gap-1.5 rounded-card bg-[#0C2A20] py-4 text-[1.04rem] font-semibold text-[#6EE7B7] ring-1 ring-[#155E43] transition active:scale-[0.98]"
               onClick={() => answer(true)}
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-[#115E43] text-[0.72rem]">✓</span>
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-[#115E43] text-[0.66rem]">✓</span>
               正确
             </button>
             <button
-              className="flex items-center justify-center gap-2 rounded-card bg-[#2D1515] py-4 text-[1.08rem] font-semibold text-[#FCA5A5] ring-1 ring-[#7F1D1D] transition active:scale-[0.98]"
+              className="flex items-center justify-center gap-1.5 rounded-card bg-[#2D1515] py-4 text-[1.04rem] font-semibold text-[#FCA5A5] ring-1 ring-[#7F1D1D] transition active:scale-[0.98]"
               onClick={() => answer(false)}
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-[#7F1D1D] text-[0.72rem]">✗</span>
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-[#7F1D1D] text-[0.66rem]">✗</span>
               错误
+            </button>
+            <button
+              className="flex items-center justify-center rounded-card py-4 text-[0.96rem] font-medium text-slate-200 transition active:scale-[0.98]"
+              style={{ background: 'rgba(10,20,28,0.62)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.16)' }}
+              onClick={() => answer(null)}
+            >
+              不会
             </button>
           </div>
         ) : (

@@ -43,6 +43,8 @@ export interface SrsRow {
   difficulty: number
   reps: number
   lapses: number
+  /** 累计「忘记」次数——常错池按它排序，只增不清 */
+  wrongs: number
   state: CardState
   elapsedDays: number
   scheduledDays: number

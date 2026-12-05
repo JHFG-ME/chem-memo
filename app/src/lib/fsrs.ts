@@ -11,8 +11,13 @@ import type { Rating, SrsRow, CardState } from '../db/schema'
 const scheduler = fsrs(
   generatorParameters({
     enable_fuzz: true,
-    enable_short_term: true,
-    learning_steps: ['1m', '10m'],
+    // 不做分钟级的短期步骤：背完一张卡就该"明天/几天后"再见，
+    // 否则刚背完 10 分钟又会回到今日队列，看上去像没有周期规划。
+    enable_short_term: false,
+    learning_steps: [],
+    // 高三冲刺用，间隔比默认更密：会了最多排到 14 天，模糊最多到 8 天左右
+    request_retention: 0.95,
+    maximum_interval: 14,
   }),
 )
 
@@ -29,6 +34,7 @@ function fromFsrs(cardId: string, c: FCard, rating: Rating, reviewedAt: number):
     difficulty: c.difficulty,
     reps: c.reps,
     lapses: c.lapses,
+    wrongs: 0,
     state: c.state as CardState,
     elapsedDays: c.elapsed_days,
     scheduledDays: c.scheduled_days,
@@ -56,8 +62,24 @@ function toFsrs(row: SrsRow): FCard {
 /** 三档：1 忘记(Again) / 2 模糊(Hard) / 3 会了(Good) */
 export function rate(row: SrsRow, rating: Rating, now = Date.now()): { row: SrsRow; days: number } {
   const grade = rating === 1 ? FRating.Again : rating === 2 ? FRating.Hard : FRating.Good
-  const { card } = scheduler.next(toFsrs(row), new Date(now), grade)
-  return { row: fromFsrs(row.cardId, card, rating, now), days: card.scheduled_days }
+  const base = toFsrs(row)
+  let { card } = scheduler.next(base, new Date(now), grade)
+
+  // 「模糊」特判：FSRS 的 Hard 间隔只比 Good 短一点，用在背记上几乎分不出来。
+  // 这里强制压到「会了」的 60% 以内，让三档在真正的时间轴上拉开差距。
+  if (rating === 2) {
+    const good = scheduler.next(base, new Date(now), FRating.Good).card
+    const cap = Math.max(1, Math.round(good.scheduled_days * 0.6))
+    if (card.scheduled_days > cap) {
+      card = {
+        ...card,
+        scheduled_days: cap,
+        due: new Date(now + cap * 86400000),
+      }
+    }
+  }
+
+  return { row: { ...fromFsrs(row.cardId, card, rating, now), wrongs: row.wrongs ?? 0 }, days: card.scheduled_days }
 }
 
 /** "X 天后复习"的文案 */

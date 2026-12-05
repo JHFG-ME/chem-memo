@@ -53,7 +53,7 @@ function Shell() {
 
   if (!ready) {
     return (
-      <div className="safe-top flex min-h-svh items-center justify-center">
+      <div className="safe-top flex h-[100dvh] items-center justify-center">
         <div className="text-sm text-slate-400">正在准备…</div>
       </div>
     )
@@ -62,8 +62,8 @@ function Shell() {
   return (
     <>
       <Backdrop />
-      <div className="safe-top relative z-10 mx-auto flex min-h-svh w-full max-w-md flex-col">
-        <main className="min-h-0 flex-1 overflow-y-auto">
+      <div className="safe-top relative z-10 mx-auto flex h-[100dvh] w-full max-w-md flex-col overflow-hidden">
+        <main className={`min-h-0 flex-1 ${full ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           <Routes>
             <Route path="/" element={<Today />} />
             <Route path="/cards" element={<Cards />} />
